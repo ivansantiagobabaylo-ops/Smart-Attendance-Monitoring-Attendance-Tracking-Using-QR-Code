@@ -1,0 +1,1 @@
+{"users": [{"id": 1, "name": "John Student", "email": "student@test.com", "password": "pass", "role": "student"}, {"id": 2, "name": "Jane Teacher", "email": "teacher@test.com", "password": "pass", "role": "teacher"}, {"id": 3, "name": "Admin User", "email": "admin@eduscan.com", "password": "admin2024", "role": "admin"}], "attendance": []}

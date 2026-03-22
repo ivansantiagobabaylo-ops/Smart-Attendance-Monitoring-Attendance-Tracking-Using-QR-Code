@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduScan - Student Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        
+        .sidebar {
+            width: 260px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            color: white;
+            height: 100vh;
+            position: fixed;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 50px;
+            letter-spacing: -1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-menu { flex: 1; }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 18px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+            transition: 0.3s;
+            margin-bottom: 10px;
+        }
+
+        .nav-item.active {
+            background: #ffffff;
+            color: #1e3a5f;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .nav-item:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .logout {
+            padding: 12px 18px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #ff9999;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: 0.3s;
+        }
+
+        .logout:hover { background: rgba(255, 0, 0, 0.1); }
+
+        
+        .main-wrapper {
+            margin-left: 260px;
+            flex: 1;
+            padding: 40px;
+            background: #f4f7fe;
+            min-height: 100vh;
+            border-top-left-radius: 40px;
+            border-bottom-left-radius: 40px;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .header-title h1 { color: #1e293b; font-size: 28px; font-weight: 700; }
+        .header-title p { color: #64748b; font-size: 14px; }
+
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            border: 1px solid #eef2f6;
+        }
+
+        .stat-card h3 { color: #64748b; font-size: 13px; text-transform: uppercase; margin-bottom: 10px; }
+        .stat-card .value { color: #1e3a5f; font-size: 24px; font-weight: 700; }
+
+        
+        .btn-group { display: flex; gap: 15px; }
+
+        .btn-scan {
+            background: #1e3a5f;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 15px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(30, 58, 95, 0.2);
+        }
+
+        .btn-generate {
+            background: #ffffff;
+            color: #1e3a5f;
+            border: 2px solid #1e3a5f;
+            padding: 14px 28px;
+            border-radius: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+        }
+
+        .btn-scan:hover, .btn-generate:hover { transform: translateY(-2px); opacity: 0.9; }
+
+        
+        .profile-container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            max-width: 1000px;
+        }
+
+        .profile-section-header {
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .profile-section-header h2 {
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #1e3a5f;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .detail-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .detail-group label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 12px 15px;
+            border-radius: 10px;
+            color: #1e293b;
+            font-size: 14px;
+            font-weight: 600;
+            width: 100%;
+        }
+
+        
+        .table-container {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        thead th {
+            text-align: left;
+            color: #64748b;
+            font-size: 12px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        tbody td { padding: 20px 0; color: #334155; font-size: 14px; border-bottom: 1px solid #f1f5f9; }
+
+        .status-pill {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .present { background: #dcfce7; color: #166534; }
+        .absent { background: #fee2e2; color: #991b1b; }
+        .late { background: #fef9c3; color: #854d0e; }
+
+        
+        .modal {
+            display: none; position: fixed; z-index: 2000; left: 0; top: 0; 
+            width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background: white; margin: 10% auto; padding: 30px; border-radius: 24px;
+            width: 90%; max-width: 400px; text-align: center; position: relative;
+        }
+        #reader { width: 100%; border-radius: 12px; overflow: hidden; margin-top: 15px; }
+        #qrcode-container { margin: 20px auto; display: flex; justify-content: center; }
+        .close-btn { margin-top: 15px; padding: 10px 20px; border-radius: 10px; border: none; background: #ef4444; color: white; cursor: pointer; font-weight: 600; }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; padding: 20px 10px; }
+            .logo span, .nav-item span { display: none; }
+            .main-wrapper { margin-left: 70px; padding: 20px; border-radius: 0; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .details-grid { grid-template-columns: 1fr; }
+            .top-header { flex-direction: column; gap: 20px; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fas fa-graduation-cap"></i> <span>EduScan</span>
+        </div>
+        <nav class="nav-menu">
+            <a href="{{ url_for('student_dashboard') }}" class="nav-item {% if segment == 'dashboard' %}active{% endif %}">
+                <i class="fas fa-chart-line"></i> <span>Dashboard</span>
+            </a>
+            <a href="{{ url_for('profile') }}" class="nav-item {% if segment == 'profile' %}active{% endif %}">
+                <i class="fas fa-user-circle"></i> <span>Profile</span>
+            </a>
+        </nav>
+        <a href="/logout" class="logout">
+            <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+        </a>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="top-header">
+            <div class="header-title">
+                <h1>
+                    {% if segment == 'profile' %}My Profile
+                    {% elif segment == 'attendance' %}Attendance History
+                    {% else %}Welcome Back, Student!{% endif %}
+                </h1>
+                <p>Academic Year 2025-2026</p>
+            </div>
+            <div class="btn-group">
+                <button class="btn-generate" onclick="generateMyQR()">
+                    <i class="fas fa-qrcode"></i> My ID QR
+                </button>
+                <button class="btn-scan" onclick="startScanner()">
+                    <i class="fas fa-camera"></i> Scan Teacher
+                </button>
+            </div>
+        </header>
+
+        {% if segment == 'dashboard' or segment == 'attendance' %}
+        <section class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Classes</h3>
+                <div class="value">{{ records|length }}</div>
+            </div>
+            <div class="stat-card">
+                <h3 style="color: #64748b; font-size: 12px; font-weight: 700; text-transform: uppercase; margin-bottom: 10px;">
+                    ATTENDANCE RATE
+                </h3>
+                <div class="value">
+                    {% if records|length > 0 %}
+                        {% set total = records|length %}
+                        {% set ns = namespace(present=0, late=0) %}
+                        {% for r in records %}
+                            {% if 'Present' in r.status %}
+                                {% set ns.present = ns.present + 1 %}
+                            {% elif 'Late' in r.status %}
+                                {% set ns.late = ns.late + 1 %}
+                            {% endif %}
+                        {% endfor %}
+                        {% set rate = ((ns.present + (ns.late * 0.8)) / total * 100)|round(0)|int %}
+                        {{ rate }}%
+                    {% else %}
+                        100%
+                    {% endif %}
+                </div>
+            </div>
+            <div class="stat-card">
+                <h3>Subject</h3>
+                <div class="value" style="font-size: 16px;">System Integration Architecture</div>
+            </div>
+        </section>
+
+        <div class="table-container">
+            <h2 style="margin-bottom: 20px; font-size: 18px; color: #1e293b;">
+                {% if segment == 'attendance' %}All Records{% else %}Recent Attendance Records{% endif %}
+            </h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>DATE & TIME</th>
+                        <th>REMARKS</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ record.date.strftime('%b %d, %Y • %I:%M %p') }}</td>
+                        <td>{{ record.status }}</td>
+                        <td>
+                            <span class="status-pill {% if 'Present' in record.status %}present{% elif 'Late' in record.status %}late{% else %}absent{% endif %}">
+                                {% if 'Present' in record.status %}PRESENT
+                                {% elif 'Late' in record.status %}LATE
+                                {% else %}ABSENT{% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" style="text-align: center; color: #94a3b8; padding: 50px;">
+                            No records found. Your teacher hasn't scanned your QR code yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        {% if segment == 'profile' %}
+        <div class="profile-container">
+            <form id="profileForm" class="profile-form">
+                <div class="profile-section-header">
+                    <h2><i class="fas fa-user-edit"></i> Personal Details</h2>
+                </div>
+                
+                <div class="details-grid">
+                    <div class="detail-group">
+                        <label>Student ID</label>
+                        <input type="text" name="student_id_number" class="detail-box" 
+                               value="{{ data.StudentProfile.student_id_number if data and data.StudentProfile else '' }}" 
+                               placeholder="e.g. 04-2425-030489">
+                    </div>
+
+                    <div class="detail-group">
+                        <label>Full Name</label>
+                        <input type="text" name="full_name" class="detail-box" 
+                               value="{{ data.StudentProfile.full_name if data and data.StudentProfile else '' }}" 
+                               placeholder="Enter Full Name" required>
+                    </div>
+
+                    <div class="detail-group">
+                        <label>Gender</label>
+                        <select name="gender" class="detail-box">
+                            <option value="" disabled {% if not data or not data.StudentProfile.gender %}selected{% endif %}>Select Gender</option>
+                            <option value="Male" {% if data and data.StudentProfile.gender == 'Male' %}selected{% endif %}>Male</option>
+                            <option value="Female" {% if data and data.StudentProfile.gender == 'Female' %}selected{% endif %}>Female</option>
+                        </select>
+                    </div>
+
+                    <div class="detail-group">
+                        <label>Date of Birth</label>
+                        <input type="date" name="date_of_birth" class="detail-box" 
+                               value="{{ data.StudentProfile.date_of_birth if data and data.StudentProfile else '' }}">
+                    </div>
+
+                    <div class="detail-group">
+                        <label>Place of Birth</label>
+                        <input type="text" name="place_of_birth" class="detail-box" 
+                               value="{{ data.StudentProfile.place_of_birth if data and data.StudentProfile else '' }}" 
+                               placeholder="City, Province">
+                    </div>
+
+                    <div class="detail-group">
+                        <label>Citizenship</label>
+                        <input type="text" name="citizenship" class="detail-box" 
+                               value="{{ data.StudentProfile.citizenship if data and data.StudentProfile else '' }}" 
+                               placeholder="e.g. FILIPINO">
+                    </div>
+
+                    <div class="detail-group">
+                        <label>Religion</label>
+                        <input type="text" name="religion" class="detail-box" 
+                               value="{{ data.StudentProfile.religion if data and data.StudentProfile else '' }}" 
+                               placeholder="e.g. CATHOLIC">
+                    </div>
+
+                    <div class="detail-group">
+                        <label>Student Mobile Number</label>
+                        <input type="text" name="student_mobile" class="detail-box" 
+                               value="{{ data.StudentProfile.student_mobile if data and data.StudentProfile else '' }}" 
+                               placeholder="09123456789">
+                    </div>
+                </div>
+
+                <div class="profile-section-header" style="margin-top: 40px;">
+                    <h2><i class="fas fa-graduation-cap"></i> Academic Details</h2>
+                </div>
+                <div class="details-grid">
+                    <div class="detail-group">
+                        <label>Course</label>
+                        <input type="text" name="course" class="detail-box" 
+                               value="{{ data.StudentProfile.course if data and data.StudentProfile else '' }}" 
+                               placeholder="e.g. BSIT">
+                    </div>
+                    <div class="detail-group">
+                        <label>Section</label>
+                        <input type="text" name="section" class="detail-box" 
+                               value="{{ data.StudentProfile.section if data and data.StudentProfile else '' }}" 
+                               placeholder="e.g. 2-12">
+                    </div>
+                </div>
+
+                <div class="profile-section-header" style="margin-top: 40px;">
+                    <h2><i class="fab fa-facebook"></i> Social Media</h2>
+                </div>
+                <div class="details-grid">
+                    <div class="detail-group">
+                        <label>Facebook Name</label>
+                        <input type="text" name="facebook_name" class="detail-box" 
+                               value="{{ data.StudentProfile.facebook_name if data and data.StudentProfile else '' }}" 
+                               placeholder="e.g. Jayvy Lagania">
+                    </div>
+                    <div class="detail-group">
+                        <label>Facebook Link</label>
+                        <input type="url" name="facebook_link" class="detail-box" 
+                               value="{{ data.StudentProfile.facebook_link if data and data.StudentProfile else '' }}" 
+                               placeholder="https://facebook.com/username">
+                    </div>
+                </div>
+
+                <div class="profile-section-header" style="margin-top: 40px;">
+                    <h2><i class="fas fa-users"></i> Family Details</h2>
+                </div>
+                <div class="details-grid">
+                    <div class="detail-group">
+                        <label>Mother's Name</label>
+                        <input type="text" name="mother_name" class="detail-box" 
+                               value="{{ data.StudentProfile.mother_name if data and data.StudentProfile else '' }}" 
+                               placeholder="Enter Mother's Name">
+                    </div>
+                    <div class="detail-group">
+                        <label>Guardian Name</label>
+                        <input type="text" name="guardian_name" class="detail-box" 
+                               value="{{ data.StudentProfile.guardian_name if data and data.StudentProfile else '' }}" 
+                               placeholder="Enter Guardian Name">
+                    </div>
+                </div>
+
+                <button type="submit" id="saveBtn" class="btn-scan" style="margin-top: 30px; width: 100%; justify-content: center;">
+                    <i class="fas fa-save"></i> Save Profile Information
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <div id="scanModal" class="modal">
+        <div class="modal-content">
+            <h2 style="color: #1e3a5f;">Scan Teacher's QR</h2>
+            <div id="reader"></div>
+            <button class="close-btn" onclick="stopScanner()">Cancel</button>
+        </div>
+    </div>
+
+    <div id="qrGenModal" class="modal">
+        <div class="modal-content">
+            <h2 style="color: #1e3a5f;">My Digital ID</h2>
+            <div id="qrcode-container"></div>
+            <p style="font-weight: 600; color: #1e293b; margin-top: 10px;">{{ session['email'] }}</p>
+            <p style="font-size: 11px; color: #64748b;">Show this to your teacher to be marked present.</p>
+            <button class="close-btn" onclick="document.getElementById('qrGenModal').style.display='none'">Close</button>
+        </div>
+    </div>
+
+    <script>
+        let html5QrCode;
+        let isProcessing = false; // ANTI-DUPLICATE LOCK
+
+        function generateMyQR() {
+            const container = document.getElementById('qrcode-container');
+            container.innerHTML = ""; 
+            const currentOrigin = window.location.origin;
+            const studentEmail = "{{ session['email'] }}";
+            const qrText = currentOrigin + "/scan/" + studentEmail;
+            
+            document.getElementById('qrGenModal').style.display = 'block';
+            
+            new QRCode(container, { 
+                text: qrText, 
+                width: 200, 
+                height: 200, 
+                colorDark : "#1e3a5f", 
+                colorLight : "#ffffff" 
+            });
+        }
+
+        function startScanner() {
+            if (isProcessing) return; 
+            
+            document.getElementById('scanModal').style.display = 'block';
+            html5QrCode = new Html5Qrcode("reader");
+            html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: 250 }, (decodedText) => {
+                isProcessing = true; // Lock to prevent multiple scans
+                
+                if (decodedText.startsWith("http")) {
+                    // background fetch to handle response without leaving page if possible
+                    fetch(decodedText)
+                    .then(() => {
+                        alert("✅ Scan Successful!");
+                        location.reload();
+                    })
+                    .catch(() => {
+                        window.location.href = decodedText; // Fallback to redirect
+                    });
+                } else {
+                    alert("Scanned: " + decodedText);
+                    isProcessing = false;
+                }
+                stopScanner();
+            }).catch(err => {
+                console.error(err);
+                alert("Camera error. Check XAMPP/Local connection.");
+            });
+        }
+
+        function stopScanner() {
+            if (html5QrCode) {
+                html5QrCode.stop().then(() => { 
+                    document.getElementById('scanModal').style.display = 'none'; 
+                }).catch(() => {
+                     document.getElementById('scanModal').style.display = 'none';
+                });
+            } else {
+                document.getElementById('scanModal').style.display = 'none';
+            }
+        }
+
+        // Profile Form Handling with Anti-Duplicate Logic
+        const profileForm = document.getElementById('profileForm');
+        if (profileForm) {
+            profileForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                if (isProcessing) return;
+
+                const btn = document.getElementById('saveBtn');
+                isProcessing = true;
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+                const formData = new FormData(this);
+                fetch('/update_profile', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if(data.status === 'success') {
+                        alert("✅ Profile updated successfully!");
+                        location.reload();
+                    } else {
+                        alert("❌ Error: " + data.message);
+                        isProcessing = false;
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fas fa-save"></i> Save Profile Information';
+                    }
+                })
+                .catch(err => {
+                    alert("Connection error. Is XAMPP running?");
+                    isProcessing = false;
+                    btn.disabled = false;
+                });
+            });
+        }
+    </script>
+</body>
+</html>

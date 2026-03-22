@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduScan - Attendance</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            display: flex; align-items: center; justify-content: center;
+            min-height: 100vh; margin: 0; padding: 20px;
+        }
+
+        .form-container {
+            background: white; width: 100%; max-width: 400px;
+            padding: 35px; border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        h2 { color: #1e3a5f; margin-bottom: 10px; font-weight: 700; }
+        p { color: #64748b; font-size: 14px; margin-bottom: 25px; }
+
+        .input-box { text-align: left; margin-bottom: 15px; }
+        label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 5px; }
+        
+        input {
+            width: 100%; padding: 12px; border: 2px solid #f1f5f9;
+            border-radius: 10px; outline: none; transition: 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        input:focus { border-color: #1e3a5f; background: #f8fafc; }
+
+        .btn-submit {
+            width: 100%; padding: 14px; border: none; border-radius: 10px;
+            background: #1e3a5f; color: white; font-weight: 700;
+            cursor: pointer; transition: 0.3s; margin-top: 10px;
+        }
+
+        .btn-submit:hover { background: #2d5a87; transform: translateY(-2px); }
+        .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; transform: none; }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <i class="fas fa-id-badge" style="font-size: 40px; color: #1e3a5f; margin-bottom: 15px;"></i>
+        <h2>Attendance Form</h2>
+        <p>Please provide your details to check-in.</p>
+
+        <form action="/submit_external_attendance" method="POST" onsubmit="handleDisable()">
+            <div class="input-box">
+                <label>Full Name</label>
+                <input type="text" name="full_name" placeholder="John Doe" required>
+            </div>
+            
+            <div class="input-box">
+                <label>Student Email</label>
+                <input type="email" name="student_email" placeholder="john.doe@example.com" required>
+            </div>
+
+            <div class="input-box">
+                <label>Section</label>
+                <input type="text" name="section" placeholder="BSIT-3A" required>
+            </div>
+            
+            <div class="input-box">
+                <label>Student ID Number</label>
+                <input type="text" name="student_id" placeholder="2026-12345" required>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn-submit">Submit Attendance</button>
+        </form>
+    </div>
+
+    <script>
+        function handleDisable() {
+            const btn = document.getElementById('submitBtn');
+            btn.innerText = "Submitting...";
+            btn.disabled = true;
+        }
+    </script>
+
+</body>
+</html>

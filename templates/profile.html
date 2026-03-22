@@ -1,0 +1,88 @@
+<form action="/update_profile" method="POST" class="profile-form">
+    <h3>Personal Details</h3>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label>Student ID:</label>
+            <input type="text" name="student_id" value="{{ data.StudentProfile.student_id_number or '' }}" placeholder="e.g. 04-2425-030489">
+        </div>
+        <div class="form-group">
+            <label>Full Name:</label>
+            <input type="text" name="full_name" value="{{ data.StudentProfile.full_name or '' }}" placeholder="Enter Full Name" required>
+        </div>
+    </div>
+
+    <h3>Academic Details</h3>
+    <div class="form-row">
+        <div class="form-group">
+            <label>Course:</label>
+            <input type="text" name="course" value="{{ data.StudentProfile.course or '' }}" placeholder="e.g. BSIT">
+        </div>
+        <div class="form-group">
+            <label>Section:</label>
+            <input type="text" name="section" value="{{ data.StudentProfile.section or '' }}" placeholder="e.g. 2-12">
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label>Gender:</label>
+            <select name="gender">
+                <option value="" {% if not data.StudentProfile.gender %}selected{% endif %} disabled>Select Gender</option>
+                <option value="Male" {% if data.StudentProfile.gender == 'Male' %}selected{% endif %}>Male</option>
+                <option value="Female" {% if data.StudentProfile.gender == 'Female' %}selected{% endif %}>Female</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Date of Birth:</label>
+            <input type="date" name="date_of_birth" value="{{ data.StudentProfile.date_of_birth or '' }}">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Place of Birth:</label>
+        <input type="text" name="place_of_birth" value="{{ data.StudentProfile.place_of_birth or '' }}" placeholder="City, Province">
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label>Citizenship:</label>
+            <input type="text" name="citizenship" value="{{ data.StudentProfile.citizenship or '' }}" placeholder="e.g. FILIPINO">
+        </div>
+        <div class="form-group">
+            <label>Religion:</label>
+            <input type="text" name="religion" value="{{ data.StudentProfile.religion or '' }}" placeholder="e.g. CATHOLIC">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Student Mobile No:</label>
+        <input type="text" name="student_mobile" value="{{ data.StudentProfile.student_mobile or '' }}" placeholder="09XXXXXXXXX">
+    </div>
+
+    <h3>Social Media</h3>
+    <div class="form-row">
+        <div class="form-group">
+            <label>Facebook Name:</label>
+            <input type="text" name="facebook_name" value="{{ data.StudentProfile.facebook_name or '' }}" placeholder="e.g. jayvy lagania">
+        </div>
+        <div class="form-group">
+            <label>Facebook Link:</label>
+            <input type="url" name="facebook_link" value="{{ data.StudentProfile.facebook_link or '' }}" placeholder="https://facebook.com/username">
+        </div>
+    </div>
+
+    <h3>Family Details</h3>
+    <div class="form-row">
+        <div class="form-group">
+            <label>Mother's Full Name:</label>
+            <input type="text" name="mother_name" value="{{ data.StudentProfile.mother_name or '' }}" placeholder="Enter Mother's Name">
+        </div>
+        <div class="form-group">
+            <label>Guardian Name:</label>
+            <input type="text" name="guardian_name" value="{{ data.StudentProfile.guardian_name or '' }}" placeholder="Enter Guardian Name">
+        </div>
+    </div>
+
+    <button type="submit" class="btn-save">Save Profile</button>
+</form>
